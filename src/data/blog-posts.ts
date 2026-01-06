@@ -12,6 +12,8 @@ export interface Post {
   pros: string[];
   cons: string[];
   draft?: boolean;
+  rating: number; // Score from 0-10
+  specs: Record<string, string>; // Technical specifications
 }
 export const BLOG_POSTS: Post[] = [
   {
@@ -26,6 +28,15 @@ export const BLOG_POSTS: Post[] = [
     amazonLink: "https://amazon.com/dp/example1",
     pros: ["Exceptional wind resistance", "Easy to pitch in snow", "Excellent ventilation"],
     cons: ["Higher weight profile", "Premium price tag"],
+    rating: 9.4,
+    specs: {
+      "Weight": "6.8 lbs",
+      "Capacity": "2-Person",
+      "Floor Area": "31 sq ft",
+      "Peak Height": "42 in",
+      "Material": "70D Nylon Ripstop",
+      "Poles": "DAC Featherlite NSL"
+    },
     content: `
       <p>When the temperature drops and the wind starts to howl, your tent is the only thing standing between you and the harsh alpine environment.</p>
       <h2>What to Look For</h2>
@@ -44,6 +55,14 @@ export const BLOG_POSTS: Post[] = [
     amazonLink: "https://amazon.com/dp/example2",
     pros: ["Drastically reduces fatigue", "Premium materials", "Space-saving design"],
     cons: ["Requires careful handling", "Expensive"],
+    rating: 8.8,
+    specs: {
+      "Base Weight": "9.5 lbs",
+      "Pack Volume": "45L - 55L",
+      "Main Fabric": "Dyneema Composite",
+      "Sleep System": "800-Fill Down",
+      "Shelter Type": "Single-wall Tarp"
+    },
     content: `
       <p>Every ounce counts when you're covering 20 miles a day. Shifting to an ultralight setup is a game-changer for long-distance hikers.</p>
     `
@@ -60,6 +79,14 @@ export const BLOG_POSTS: Post[] = [
     amazonLink: "https://amazon.com/dp/example3",
     pros: ["Unbeatable ankle support", "Vibram outsoles", "Waterproof Gore-Tex"],
     cons: ["Long break-in period"],
+    rating: 9.1,
+    specs: {
+      "Weight (Pair)": "2.4 lbs",
+      "Upper": "Nubuck Leather",
+      "Lining": "GORE-TEX Performance Comfort",
+      "Midsole": "PU Monowrap",
+      "Outsole": "Vibram Evo"
+    },
     content: `
       <p>Your feet are your most important asset on the trail. Blisters can ruin a trip faster than a rainstorm.</p>
     `

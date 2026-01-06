@@ -19,7 +19,14 @@ import { PostDetailPage } from '@/pages/PostDetailPage';
 import { TagPage } from '@/pages/TagPage';
 import { AboutPage } from '@/pages/AboutPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 const router = createBrowserRouter([
   {
     path: "/",
@@ -51,7 +58,9 @@ const router = createBrowserRouter([
     element: <NotFoundPage />,
   }
 ]);
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+if (!rootElement) throw new Error('Failed to find root element');
+createRoot(rootElement).render(
   <StrictMode>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
