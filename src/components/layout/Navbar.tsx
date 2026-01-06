@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
 import { Mountain, Menu } from 'lucide-react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
@@ -12,32 +12,38 @@ const NAV_LINKS = [
 ];
 export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const { pathname } = useLocation();
   const isPostPage = pathname.startsWith('/blog/');
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
-    restDelta: 0.001
-  });
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const scrolled = window.scrollY;
+      setIsScrolled(scrolled > 20);
+      if (isPostPage) {
+        const winHeight = window.innerHeight;
+        const docHeight = document.documentElement.scrollHeight;
+        const totalDocScrollLength = docHeight - winHeight;
+        const scrollPosition = window.scrollY;
+        if (totalDocScrollLength > 0) {
+          const progress = scrollPosition / totalDocScrollLength;
+          setScrollProgress(Math.min(1, Math.max(0, progress)));
+        }
+      }
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll(); // Initial check
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [isPostPage]);
   return (
     <header className={cn(
       "sticky top-0 z-50 w-full transition-all duration-300",
-      isScrolled ? "bg-background/95 backdrop-blur shadow-sm border-b" : "bg-background border-b-transparent"
+      isScrolled ? "bg-background/80 backdrop-blur-md shadow-sm border-b" : "bg-background border-b-transparent"
     )}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 group">
           <Mountain className="h-6 w-6 text-[#166534] transition-transform group-hover:-rotate-12" />
           <span className="font-display">WildGearHub</span>
         </Link>
-        {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
           {NAV_LINKS.map((link) => (
             <NavLink
@@ -54,7 +60,6 @@ export function Navbar() {
             </NavLink>
           ))}
         </nav>
-        {/* Mobile Nav */}
         <div className="md:hidden">
           <Sheet>
             <SheetTrigger asChild>
@@ -84,12 +89,14 @@ export function Navbar() {
           </Sheet>
         </div>
       </div>
-      {/* Scroll Progress for Blog Posts */}
       {isPostPage && (
-        <motion.div
-          className="h-1 bg-[#F97316] origin-left absolute bottom-0 left-0 right-0 z-50"
-          style={{ scaleX }}
-        />
+        <div className="absolute bottom-0 left-0 right-0 h-1 bg-slate-100">
+          <motion.div
+            className="h-full bg-[#F97316] origin-left"
+            style={{ scaleX: scrollProgress }}
+            transition={{ type: "spring", stiffness: 100, damping: 30 }}
+          />
+        </div>
       )}
     </header>
   );
