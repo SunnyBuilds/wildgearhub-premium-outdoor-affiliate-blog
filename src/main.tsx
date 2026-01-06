@@ -1,19 +1,24 @@
 import '@/lib/errorReporter';
 import { enableMapSet } from "immer";
 enableMapSet();
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import React, { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
 import {
   createBrowserRouter,
   RouterProvider,
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { HelmetProvider } from 'react-helmet-async';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RouteErrorBoundary } from '@/components/RouteErrorBoundary';
-import '@/index.css'
+import '@/index.css';
 // Page Imports
 import { HomePage } from '@/pages/HomePage';
+import { BlogArchivePage } from '@/pages/BlogArchivePage';
 import { PostDetailPage } from '@/pages/PostDetailPage';
+import { TagPage } from '@/pages/TagPage';
+import { AboutPage } from '@/pages/AboutPage';
+import { NotFoundPage } from '@/pages/NotFoundPage';
 const queryClient = new QueryClient();
 const router = createBrowserRouter([
   {
@@ -23,7 +28,7 @@ const router = createBrowserRouter([
   },
   {
     path: "/blog",
-    element: <HomePage />, // Placeholder for Archive page, reusing layout for now
+    element: <BlogArchivePage />,
     errorElement: <RouteErrorBoundary />,
   },
   {
@@ -31,13 +36,29 @@ const router = createBrowserRouter([
     element: <PostDetailPage />,
     errorElement: <RouteErrorBoundary />,
   },
+  {
+    path: "/tags/:tag",
+    element: <TagPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "/about",
+    element: <AboutPage />,
+    errorElement: <RouteErrorBoundary />,
+  },
+  {
+    path: "*",
+    element: <NotFoundPage />,
+  }
 ]);
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <ErrorBoundary>
-        <RouterProvider router={router} />
-      </ErrorBoundary>
-    </QueryClientProvider>
+    <HelmetProvider>
+      <QueryClientProvider client={queryClient}>
+        <ErrorBoundary>
+          <RouterProvider router={router} />
+        </ErrorBoundary>
+      </QueryClientProvider>
+    </HelmetProvider>
   </StrictMode>,
-)
+);
